@@ -9,6 +9,7 @@ import { Progress } from "@/components/ui/progress"
 import { AlertCircle, ArrowLeft } from "lucide-react"
 import { featureFlags, isHighRiskAssessment } from "@/lib/featureFlags"
 import { CRISIS_BANGLADESH, CRISIS_US, EMERGENCY } from "@/lib/crisis-info"
+import { getInterpretationForScore, needsCrisisResources } from "@/lib/assessment-scoring"
 import { ConsentModal } from "@/components/gating/ConsentModal"
 import { AssessmentDisclaimer } from "@/components/safety/AssessmentDisclaimer"
 import { useLanguage } from "@/lib/useLanguage"
@@ -100,19 +101,7 @@ export function AssessmentModal({ open, onOpenChange }: { open: boolean; onOpenC
   }
 
   const getInterpretation = (score: number, assessment: Assessment) => {
-    const interpretations = JSON.parse(assessment.interpretations)
-    for (const interp of interpretations) {
-      const rangeParts = interp.range.split('-').map(Number)
-      if (rangeParts.length === 2) {
-        const [min, max] = rangeParts
-        if (score >= min && score <= max) {
-          return interp
-        }
-      } else if (rangeParts.length === 1 && score === rangeParts[0]) {
-        return interp
-      }
-    }
-    return interpretations[0]
+    return getInterpretationForScore(score, JSON.parse(assessment.interpretations))
   }
 
   const saveResults = async (score: number, interpretation: any) => {
@@ -226,7 +215,11 @@ export function AssessmentModal({ open, onOpenChange }: { open: boolean; onOpenC
   if (showResults) {
     const score = calculateScore()
     const interpretation = getInterpretation(score, selectedAssessment)
-    const isCrisis = interpretation.severity === 'Severe'
+    const isCrisis = needsCrisisResources(
+      selectedAssessment.slug,
+      interpretation.severity,
+      getNumericAnswers(),
+    )
     
     // Save results to IndexedDB
     saveResults(score, interpretation)
