@@ -55,13 +55,14 @@ MindWell does **not** use data for:
 - Advertising
 - Behavioral tracking
 - Profiling
-- Marketing analytics
+- Advertising-focused or cross-site marketing analytics
 
 ---
 
 ## 5. Third-Party Services
 
 MindWell uses **Firebase services** strictly for:
+- **Google Analytics 4 (GA4, `G-TK3XP7E8P0`)** for aggregate, site-level page-view measurement (no advertising or personal profiling)
 - Authentication
 - Limited data storage required for safety and moderation
 
@@ -73,7 +74,7 @@ No third-party services are used for advertising or user tracking.
 
 - No public user profiles are shown
 - No real names or emails are visible to other users
-- No cookies or advertising trackers are used
+- No advertising trackers are used; Google Analytics 4 may set standard analytics cookies (`_ga`) for aggregate page-view stats
 - Anonymous usage is supported for core features
 
 ---
@@ -111,4 +112,4 @@ For questions or concerns related to privacy:
 
 ---
 
-_Last updated: February 2026_
+_Last updated: December 2026_.
