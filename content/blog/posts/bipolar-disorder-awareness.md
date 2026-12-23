@@ -113,7 +113,7 @@ If you're concerned about mood episodes that significantly affect functioning, p
 
 MindWell's [psychologists directory](/psychologists) and [request a session](/request-session) can help you find support.
 
-**Bangladesh crisis line:** Kaan Pete Roi – **01779-554391** (24/7)
+**Bangladesh crisis line:** Kaan Pete Roi – **09612-119911** (daily 3:00 PM–3:00 AM, no holidays)
 
 ---
 

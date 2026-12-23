@@ -97,7 +97,7 @@ These strategies are helpful for manageable, everyday anxiety. However, if you e
 
 …please reach out to a qualified mental health professional, a GP, or — in a crisis — a helpline.
 
-**Bangladesh crisis helpline (24/7):** Kaan Pete Roi – **01779-554391**
+**Bangladesh crisis helpline:** Kaan Pete Roi – **09612-119911** (daily 3:00 PM–3:00 AM, no holidays)
 
 MindWell's [psychologists directory](/psychologists) and [crisis resources page](/crisis-resources) are available to help connect you to support.
 

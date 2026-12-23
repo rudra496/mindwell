@@ -419,7 +419,7 @@ export function MeditationModal({ open, onOpenChange }: MeditationModalProps) {
                 {meditations.map(meditation => (
                   <Card
                     key={meditation.id}
-                    className="cursor-pointer hover:shadow-lg transition-shadow"
+                    className="min-w-0 cursor-pointer hover:shadow-lg transition-shadow"
                     onClick={() => setSelectedMeditation(meditation)}
                   >
                     <CardHeader>
@@ -441,7 +441,7 @@ export function MeditationModal({ open, onOpenChange }: MeditationModalProps) {
                         <p className="text-sm font-medium">Benefits:</p>
                         <ul className="text-sm text-muted-foreground space-y-1">
                           {meditation.benefits.slice(0, 3).map((benefit, idx) => (
-                            <li key={idx}>• {benefit}</li>
+                            <li key={idx} className="break-words">• {benefit}</li>
                           ))}
                           {meditation.benefits.length > 3 && (
                             <li className="text-xs italic">+ {meditation.benefits.length - 3} more</li>
@@ -462,7 +462,7 @@ export function MeditationModal({ open, onOpenChange }: MeditationModalProps) {
                     .map(meditation => (
                       <Card
                         key={meditation.id}
-                        className="cursor-pointer hover:shadow-lg transition-shadow"
+                        className="min-w-0 cursor-pointer hover:shadow-lg transition-shadow"
                         onClick={() => setSelectedMeditation(meditation)}
                       >
                         <CardHeader>
@@ -478,7 +478,7 @@ export function MeditationModal({ open, onOpenChange }: MeditationModalProps) {
                             <p className="text-sm font-medium">Benefits:</p>
                             <ul className="text-sm text-muted-foreground space-y-1">
                               {meditation.benefits.slice(0, 3).map((benefit, idx) => (
-                                <li key={idx}>• {benefit}</li>
+                                <li key={idx} className="break-words">• {benefit}</li>
                               ))}
                               {meditation.benefits.length > 3 && (
                                 <li className="text-xs italic">+ {meditation.benefits.length - 3} more</li>

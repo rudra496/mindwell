@@ -163,7 +163,7 @@ export function CosmicMemoryPortal() {
 
     const container = containerRef.current
     const width = container.clientWidth || 600
-    const height = 400
+    const height = container.clientHeight || 400
 
     const scene = new THREE.Scene()
     scene.background = new THREE.Color('#030712')
@@ -176,6 +176,16 @@ export function CosmicMemoryPortal() {
     renderer.setSize(width, height)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     container.appendChild(renderer.domElement)
+
+    const resizeObserver = new ResizeObserver(() => {
+      const nextWidth = container.clientWidth
+      const nextHeight = container.clientHeight
+      if (!nextWidth || !nextHeight) return
+      camera.aspect = nextWidth / nextHeight
+      camera.updateProjectionMatrix()
+      renderer.setSize(nextWidth, nextHeight)
+    })
+    resizeObserver.observe(container)
 
     const group = new THREE.Group()
     scene.add(group)
@@ -271,6 +281,7 @@ export function CosmicMemoryPortal() {
     return () => {
       active = false
       if (requestRef.current) cancelAnimationFrame(requestRef.current)
+      resizeObserver.disconnect()
       if (renderer.domElement) {
         renderer.domElement.removeEventListener('click', onMouseClick)
       }
@@ -333,7 +344,7 @@ export function CosmicMemoryPortal() {
             </CardContent>
           </Card>
         ) : (
-          <div className="relative w-full h-[400px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-inner flex justify-center items-center">
+          <div className="relative w-full h-[min(70vh,400px)] min-h-[280px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-inner flex justify-center items-center">
             {gameState === 'success' && (
               <div className="absolute z-10 bg-slate-950/80 p-4 rounded-lg text-center border border-teal-500/30">
                 <p className="font-semibold text-teal-300">✨ Cosmic Alignment Success!</p>

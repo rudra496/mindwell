@@ -71,9 +71,9 @@ MindWell is an open-source mental health platform providing trusted, practical, 
 
 ### Community Support
 
-- **Firewall-protected peer support** - Safe space for mental health discussions
+- **Authenticated peer support posting** - Signed-in users can create, edit, and delete their own content
 - **Moderation logic and community guidelines** - Ensures respectful interactions
-- **Not publicly indexed** - Protected from search engines
+- **Publicly readable community** - Anyone can browse posts; do not share identifying or sensitive details
 - **Anonymous participation** - Share experiences without revealing identity
 
 ### Clinical Support
@@ -85,7 +85,7 @@ MindWell is an open-source mental health platform providing trusted, practical, 
 
 ### Crisis Resources
 
-- **Bangladesh**: Kaan Pete Roi: 09678 676 777 (24/7)
+- **Bangladesh**: Kaan Pete Roi: 09612-119911 (daily 3:00 PM–3:00 AM, no holidays)
 - **US**: 988 Suicide & Crisis Lifeline
 - **Global resources** organized by country
 
@@ -108,8 +108,8 @@ MindWell is an open-source mental health platform providing trusted, practical, 
 - ✅ **Mood data stays on your device only** - Uses browser IndexedDB, never transmitted
 - ✅ **No AI analysis or profiling** - No automated behavioral analysis
 - ✅ **No selling or sharing data** - Your data is never monetized
-- ✅ **Community posts firewall-protected** - Not publicly accessible
-- ✅ **No tracking or behavioral analytics** - Privacy-first approach
+- ✅ **Community writes require authentication** - Posts are publicly readable; do not share sensitive or identifying details
+- ✅ **No user profiling or behavioral advertising** - Google Analytics 4 is used for site-level page-view measurement; see the privacy notice for data-handling details
 
 ### Technical Implementation:
 

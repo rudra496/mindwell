@@ -48,14 +48,11 @@ Stay with them. Listen without judgement. Help them access support.
 
 ## Crisis Support in Bangladesh
 
-**Kaan Pete Roi – 01779-554391** (24/7)  
+**Kaan Pete Roi – 09612-119911** (daily 3:00 PM–3:00 AM, no holidays)
 A free, confidential emotional support helpline. Calls are answered by trained volunteers.
 
-**National Mental Health Helpline (DGDA/NIMH)**  
-Kaan Pete Roi: **01779-554391**
-
 **Emergency Services**  
-Police: 999 | Ambulance: 199
+Emergency services: 999 (Bangladesh)
 
 For the most current list of crisis services in Bangladesh, visit MindWell's [crisis resources page](/crisis-resources) or [verified crisis response page](/verified-crisis-response).
 
@@ -111,6 +108,6 @@ It is important to acknowledge these are real. But in a mental health emergency,
 
 Recognising the signs of a mental health crisis and knowing how to respond — for yourself or someone else — can be life-saving. If in doubt, reach out. The cost of asking when you didn't need to is minimal. The cost of not asking when you did could be immeasurable.
 
-**Bangladesh crisis line: 01779-554391 (Kaan Pete Roi, 24/7)**
+**Bangladesh crisis line: 09612-119911 (Kaan Pete Roi, daily 3:00 PM–3:00 AM, no holidays)**
 
 *Disclaimer: This article provides general guidance only. In a medical emergency, always contact emergency services. This content is not a substitute for professional assessment or emergency intervention.*

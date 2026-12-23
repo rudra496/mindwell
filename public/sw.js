@@ -1,14 +1,15 @@
 // Service Worker for MindWell PWA
 // Enables offline functionality and caching
 
-const STATIC_CACHE = 'mindwell-static-v1'
-const DYNAMIC_CACHE = 'mindwell-dynamic-v1'
+const STATIC_CACHE = 'mindwell-static-v2'
+const DYNAMIC_CACHE = 'mindwell-dynamic-v2'
+const CACHE_PREFIX = 'mindwell-'
 
 // Resources to cache immediately
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
-  '/favicon.ico'
+  '/icon.svg'
 ]
 
 // Install event - cache static assets
@@ -33,7 +34,9 @@ self.addEventListener('activate', (event) => {
       return Promise.all(
         cacheNames
           .filter((cacheName) => {
-            return cacheName !== STATIC_CACHE && cacheName !== DYNAMIC_CACHE
+            return cacheName.startsWith(CACHE_PREFIX)
+              && cacheName !== STATIC_CACHE
+              && cacheName !== DYNAMIC_CACHE
           })
           .map((cacheName) => {
             console.log('[ServiceWorker] Deleting old cache:', cacheName)
@@ -57,16 +60,36 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
+  if (url.origin !== self.location.origin) {
+    return
+  }
+
+  // Firebase Auth redirect handlers may carry short-lived OAuth state.
+  if (url.pathname.startsWith('/__/auth/')) {
+    return
+  }
+
   // API requests - network first, fallback to cache
   if (url.pathname.startsWith('/api/')) {
+    if (request.method !== 'GET') {
+      event.respondWith(
+        fetch(request).catch(() => new Response(
+          JSON.stringify({ error: 'Offline - request was not sent' }),
+          { headers: { 'Content-Type': 'application/json' }, status: 503 }
+        ))
+      )
+      return
+    }
+
     event.respondWith(
       fetch(request)
         .then((response) => {
-          // Clone response before caching
-          const responseClone = response.clone()
-          caches.open(DYNAMIC_CACHE).then((cache) => {
-            cache.put(request, responseClone)
-          })
+          if (response.status === 200 && response.type !== 'opaque' && response.type !== 'opaqueredirect') {
+            const responseClone = response.clone()
+            caches.open(DYNAMIC_CACHE)
+              .then((cache) => cache.put(request, responseClone))
+              .catch(() => undefined)
+          }
           return response
         })
         .catch(() => {
@@ -89,6 +112,10 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
+  if (request.method !== 'GET') {
+    return
+  }
+
   // Static assets and pages - cache first, fallback to network
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
@@ -98,15 +125,21 @@ self.addEventListener('fetch', (event) => {
 
       return fetch(request).then((response) => {
         // Don't cache non-successful responses
-        if (!response || response.status !== 200 || response.type === 'error') {
+        if (
+          !response
+          || response.status !== 200
+          || response.type === 'error'
+          || response.type === 'opaque'
+          || response.type === 'opaqueredirect'
+        ) {
           return response
         }
 
         // Clone and cache the response
         const responseClone = response.clone()
-        caches.open(DYNAMIC_CACHE).then((cache) => {
-          cache.put(request, responseClone)
-        })
+        caches.open(DYNAMIC_CACHE)
+          .then((cache) => cache.put(request, responseClone))
+          .catch(() => undefined)
 
         return response
       }).catch(() => {
@@ -132,7 +165,9 @@ self.addEventListener('message', (event) => {
     event.waitUntil(
       caches.keys().then((cacheNames) => {
         return Promise.all(
-          cacheNames.map((cacheName) => caches.delete(cacheName))
+          cacheNames
+            .filter((cacheName) => cacheName.startsWith(CACHE_PREFIX))
+            .map((cacheName) => caches.delete(cacheName))
         )
       })
     )

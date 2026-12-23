@@ -14,7 +14,7 @@ export const CONTENT_COUNTS = {
 
 // Bangladesh emergency contacts
 export const BD_EMERGENCY = {
-  kaanPeteRoi: '01779-554391',
+  kaanPeteRoi: '09612-119911',
   emergency: '999',
 } as const
 

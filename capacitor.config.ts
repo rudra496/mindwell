@@ -24,10 +24,7 @@ const config: CapacitorConfig = {
     url: 'https://mindwell-navy.vercel.app',
     cleartext: false,
     androidScheme: 'https',
-    allowNavigation: [
-      'mindwell-navy.vercel.app',
-      '*.vercel.app',
-    ],
+    allowNavigation: ['mindwell-navy.vercel.app'],
   },
   android: {
     allowMixedContent: false,
