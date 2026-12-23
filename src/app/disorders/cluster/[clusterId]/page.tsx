@@ -48,14 +48,14 @@ export default async function ClusterPage({
 
       <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {disorders.map((d) => (
-          <li key={d.slug}>
+          <li key={d.slug} className="min-w-0">
             <Link
               href={`/disorders/${d.slug}`}
-              className="block rounded-lg border border-slate-200 bg-white p-4 transition hover:border-teal-400 hover:shadow-sm dark:border-slate-700 dark:bg-slate-800"
+              className="block min-w-0 rounded-lg border border-slate-200 bg-white p-4 transition hover:border-teal-400 hover:shadow-sm dark:border-slate-700 dark:bg-slate-800"
             >
-              <span className="font-medium text-slate-900 dark:text-slate-100">{d.name}</span>
+              <span className="font-medium break-words text-slate-900 dark:text-slate-100">{d.name}</span>
               {d.description ? (
-                <span className="mt-1 block text-sm text-slate-600 dark:text-slate-300 line-clamp-2">
+                <span className="mt-1 block break-words text-sm text-slate-600 dark:text-slate-300 line-clamp-2">
                   {d.description}
                 </span>
               ) : null}

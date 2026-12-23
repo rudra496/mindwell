@@ -116,8 +116,8 @@ export function DisordersModal({ open, onOpenChange }: { open: boolean; onOpenCh
               <div className="text-xs sm:text-sm text-primary font-medium break-words">{selectedDisorder.prevalence}</div>
             </div>
 
-            <Tabs defaultValue="symptoms" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-1 sm:gap-2 h-auto p-2 whitespace-normal">
+            <Tabs defaultValue="symptoms" className="w-full min-w-0">
+              <TabsList className="flex flex-wrap w-full gap-1 sm:gap-2 h-auto p-2 whitespace-normal">
                 <TabsTrigger value="symptoms" className="text-xs sm:text-sm min-h-[44px] px-2 sm:px-3">Symptoms</TabsTrigger>
                 <TabsTrigger value="solutions" className="text-xs sm:text-sm min-h-[44px] px-2 sm:px-3">Solutions</TabsTrigger>
                 <TabsTrigger value="therapy" className="text-xs sm:text-sm min-h-[44px] px-2 sm:px-3">Therapy</TabsTrigger>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { hasOnlyKeys, isBoundedString, isEmailAddress, isRecord } from '@/lib/api-validation'
 
 /**
  * Session-request endpoint.
@@ -17,8 +18,13 @@ const SESSION_TO = process.env.CONTACT_EMAIL || 'contactmindwellorg@gmail.com'
 const SESSION_FROM = process.env.RESEND_FROM || 'MindWell <onboarding@resend.dev>'
 
 const MAX_EMAIL = 254
-const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
-const MAX_MESSAGE = 2_000
+const MAX_NAME = 100
+const MAX_UNIVERSITY_NAME = 200
+const MAX_MESSAGE = 500
+const ALLOWED_FIELDS = [
+  'fullName', 'email', 'isBangladeshiStudent', 'universityName',
+  'primaryConcern', 'sessionFormat', 'message',
+]
 
 // Best-effort, email-keyed rate limit: N requests per window per email.
 // NOTE: serverless instances are ephemeral, so this is not a hard guarantee;
@@ -41,36 +47,86 @@ function rateLimitAllowed(key: string): boolean {
   return entry.count <= RATE_LIMIT_MAX
 }
 
+function getClientIp(request: NextRequest): string {
+  const ip = request.headers.get('x-real-ip')?.trim()
+    || request.headers.get('x-forwarded-for')?.split(',')[0].trim()
+  return ip && ip.length <= 64 ? ip : 'unknown'
+}
+
 function fail(message: string, status: number) {
   return NextResponse.json({ success: false, error: message }, { status })
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const contentLength = Number(request.headers.get('content-length') || '0')
+    const contentLengthHeader = request.headers.get('content-length')
+    const contentLength = contentLengthHeader ? Number(contentLengthHeader) : 0
+    if (!Number.isFinite(contentLength) || contentLength < 0) {
+      return fail('Invalid content length.', 400)
+    }
     if (contentLength > 64 * 1024) return fail('Request too large.', 413)
+
+    let rawBody: string
+    try {
+      rawBody = await request.text()
+    } catch {
+      return fail('Invalid request body.', 400)
+    }
+    if (new TextEncoder().encode(rawBody).byteLength > 64 * 1024) {
+      return fail('Request too large.', 413)
+    }
 
     let body: unknown
     try {
-      body = await request.json()
+      body = JSON.parse(rawBody)
     } catch {
       return fail('Invalid request body.', 400)
     }
 
-    const fields = (body || {}) as Record<string, string>
-    const { fullName, email, isBangladeshiStudent, universityName, primaryConcern, sessionFormat, message } = fields
+    if (!isRecord(body) || !hasOnlyKeys(body, ALLOWED_FIELDS)) {
+      return fail('Invalid request body.', 400)
+    }
 
-    if (!email || !isBangladeshiStudent || !primaryConcern || !sessionFormat) {
+    const { fullName, email, isBangladeshiStudent, universityName, primaryConcern, sessionFormat, message } = body
+
+    if (!isEmailAddress(email) || !isBoundedString(isBangladeshiStudent, 3)
+      || !isBoundedString(primaryConcern, 40) || !isBoundedString(sessionFormat, 20)) {
       return fail('Missing required fields.', 400)
     }
-    if (typeof email !== 'string' || email.length > MAX_EMAIL || !EMAIL_REGEX.test(email)) {
+    if (email.length > MAX_EMAIL) {
       return fail('Invalid email address.', 400)
     }
-    if (message && message.length > MAX_MESSAGE) {
+    if (isBangladeshiStudent !== 'yes' && isBangladeshiStudent !== 'no') {
+      return fail('Invalid student status.', 400)
+    }
+    if (typeof primaryConcern !== 'string' || !Object.hasOwn({
+      anxiety: true,
+      depression: true,
+      trauma: true,
+      relationship: true,
+      academic: true,
+      other: true,
+    }, primaryConcern)) {
+      return fail('Invalid primary concern.', 400)
+    }
+    if (typeof sessionFormat !== 'string' || !Object.hasOwn({ video: true, audio: true, text: true }, sessionFormat)) {
+      return fail('Invalid session format.', 400)
+    }
+    if (fullName !== undefined && !isBoundedString(fullName, MAX_NAME, true)) {
+      return fail('Name is too long or invalid.', 400)
+    }
+    if (isBangladeshiStudent === 'yes' && !isBoundedString(universityName, MAX_UNIVERSITY_NAME)) {
+      return fail('University name is required and must be within the allowed length.', 400)
+    }
+    if (universityName !== undefined && !isBoundedString(universityName, MAX_UNIVERSITY_NAME, true)) {
+      return fail('University name is too long or invalid.', 400)
+    }
+    if (message !== undefined && !isBoundedString(message, MAX_MESSAGE, true)) {
       return fail('Message is too long.', 400)
     }
 
-    if (!rateLimitAllowed(email.toLowerCase())) {
+    if (!rateLimitAllowed(`email:${email.toLowerCase()}`)
+      || !rateLimitAllowed(`ip:${getClientIp(request)}`)) {
       return fail('You have reached the request limit. Please try again later.', 429)
     }
 
@@ -99,7 +155,7 @@ export async function POST(request: NextRequest) {
       text: 'Text Chat',
     }
 
-    const subject = `[MindWell] Session Request from ${fullName || email}`
+    const subject = '[MindWell] New session request'
     const text = [
       'New Session Request — MindWell Platform',
       '========================================',

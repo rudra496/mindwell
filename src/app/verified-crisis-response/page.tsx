@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { Phone, ShieldCheck } from "lucide-react";
 import { VerifiedCrisisResponse } from "@/components/VerifiedCrisisResponse";
 import { verifiedCrisisHotlines } from "@/data/verified-crisis-hotlines";
+import { CRISIS_BANGLADESH } from "@/lib/crisis-info";
 
 export const metadata: Metadata = {
   title: "Verified Crisis Hotlines – 60+ Countries",
@@ -38,13 +39,13 @@ export default function VerifiedCrisisResponsePage() {
           <div>
             <p className="font-semibold text-red-800 dark:text-red-200">Bangladesh Crisis Support</p>
             <a
-              href="tel:+8801779554391"
+              href={CRISIS_BANGLADESH.tel}
               className="text-red-700 dark:text-red-300 text-lg font-bold hover:underline"
               aria-label="Call Kaan Pete Roi Bangladesh crisis helpline"
             >
-              Kaan Pete Roi: 01779-554391
+              {CRISIS_BANGLADESH.organization}: {CRISIS_BANGLADESH.phone}
             </a>
-            <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">24/7 · Bengali & English · Emotional support & suicide prevention</p>
+            <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">{CRISIS_BANGLADESH.hours} · Emotional support & suicide prevention</p>
           </div>
         </div>
 

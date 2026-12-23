@@ -79,7 +79,7 @@ export function ZenGarden3D() {
 
     const container = containerRef.current
     const width = container.clientWidth || 600
-    const height = 400
+    const height = container.clientHeight || 400
 
     // Setup Scene
     const scene = new THREE.Scene()
@@ -96,6 +96,16 @@ export function ZenGarden3D() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     container.appendChild(renderer.domElement)
     rendererRef.current = renderer
+
+    const resizeObserver = new ResizeObserver(() => {
+      const nextWidth = container.clientWidth
+      const nextHeight = container.clientHeight
+      if (!nextWidth || !nextHeight) return
+      camera.aspect = nextWidth / nextHeight
+      camera.updateProjectionMatrix()
+      renderer.setSize(nextWidth, nextHeight)
+    })
+    resizeObserver.observe(container)
 
     // Lights
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.6)
@@ -252,6 +262,7 @@ export function ZenGarden3D() {
     return () => {
       active = false
       if (requestRef.current) cancelAnimationFrame(requestRef.current)
+      resizeObserver.disconnect()
       window.removeEventListener('mouseup', onMouseUp)
       if (renderer.domElement) {
         renderer.domElement.removeEventListener('mousedown', onMouseDown)
@@ -303,7 +314,7 @@ export function ZenGarden3D() {
             </CardContent>
           </Card>
         ) : (
-          <div className="relative w-full h-[400px] bg-[#090d16] rounded-xl border border-slate-800 overflow-hidden shadow-inner flex justify-center items-center">
+          <div className="relative w-full h-[min(70vh,400px)] min-h-[280px] bg-[#090d16] rounded-xl border border-slate-800 overflow-hidden shadow-inner flex justify-center items-center">
             {gameState === 'success' && (
               <div className="absolute z-10 bg-slate-950/80 p-6 rounded-lg text-center border border-teal-500/30 max-w-[95vw] sm:max-w-md mx-4 animate-fade-in">
                 <div className="text-4xl mb-2">💫</div>

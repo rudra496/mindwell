@@ -118,7 +118,7 @@ If someone you care about appears depressed:
 
 If you are experiencing thoughts of harming yourself or ending your life, please reach out now.
 
-**Bangladesh:** Kaan Pete Roi – **01779-554391** (24/7)
+**Bangladesh:** Kaan Pete Roi – **09612-119911** (daily 3:00 PM–3:00 AM, no holidays)
 
 MindWell's [crisis resources](/crisis-resources) page lists additional support services.
 

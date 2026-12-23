@@ -71,7 +71,7 @@ const buildSearchData = (): SearchItem[] => {
   });
 
   items.push(
-    { id: "crisis-bd", title: "Bangladesh Crisis Helpline", description: "Kaan Pete Roi: 01779-554391", category: "crisis", href: "/crisis-resources" },
+    { id: "crisis-bd", title: "Bangladesh Crisis Helpline", description: "Kaan Pete Roi: 09612-119911", category: "crisis", href: "/crisis-resources" },
     { id: "crisis-global", title: "Global Crisis Resources", description: "Crisis hotlines for 50+ countries", category: "crisis", href: "/verified-crisis-response" },
     { id: "faq-main", title: "Frequently Asked Questions", description: "Common questions about MindWell", category: "faq", href: "/faq" },
   );

@@ -89,7 +89,7 @@ If stress is accompanied by:
 
 Please reach out to a professional or crisis service.
 
-**Bangladesh:** Kaan Pete Roi – **01779-554391** (24/7)
+**Bangladesh:** Kaan Pete Roi – **09612-119911** (daily 3:00 PM–3:00 AM, no holidays)
 
 ---
 

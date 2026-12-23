@@ -103,7 +103,7 @@ Panic disorder is highly treatable. **Cognitive Behavioural Therapy (CBT)** — 
 
 If panic attacks are affecting your quality of life, please speak with a mental health professional. MindWell's [psychologists directory](/psychologists) can help you find support.
 
-**Bangladesh crisis line:** Kaan Pete Roi – **01779-554391**
+**Bangladesh crisis line:** Kaan Pete Roi – **09612-119911** (daily 3:00 PM–3:00 AM, no holidays)
 
 ---
 

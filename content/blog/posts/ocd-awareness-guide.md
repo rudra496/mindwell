@@ -96,7 +96,7 @@ OCD is underdiagnosed — many people suffer for years before receiving correct 
 
 MindWell's [psychologists directory](/psychologists) can help you find qualified support.
 
-**Bangladesh crisis line:** Kaan Pete Roi – **01779-554391** (24/7)
+**Bangladesh crisis line:** Kaan Pete Roi – **09612-119911** (daily 3:00 PM–3:00 AM, no holidays)
 
 ---
 

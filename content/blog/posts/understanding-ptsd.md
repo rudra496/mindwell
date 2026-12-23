@@ -117,7 +117,7 @@ If you believe you may have PTSD or trauma-related difficulties, please speak wi
 
 MindWell's [psychologists directory](/psychologists) can help you find qualified support.
 
-**Bangladesh crisis line: 01779-554391** (Kaan Pete Roi, 24/7)
+**Bangladesh crisis line: 09612-119911** (Kaan Pete Roi, daily 3:00 PM–3:00 AM, no holidays)
 
 ---
 

@@ -56,15 +56,15 @@ export default function DisordersLanding() {
             <Link
               key={c.id}
               href={`/disorders/cluster/${c.id}`}
-              className="group block rounded-xl border border-slate-200 bg-white p-5 transition hover:border-teal-400 hover:shadow-md dark:border-slate-700 dark:bg-slate-800"
+              className="group block min-w-0 rounded-xl border border-slate-200 bg-white p-5 transition hover:border-teal-400 hover:shadow-md dark:border-slate-700 dark:bg-slate-800"
             >
               <div className="flex items-center gap-3">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-teal-50 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
                   <Icon className="h-5 w-5" />
                 </span>
-                <h2 className="font-semibold text-slate-900 dark:text-slate-100">{c.shortName}</h2>
+                <h2 className="font-semibold break-words text-slate-900 dark:text-slate-100">{c.shortName}</h2>
               </div>
-              <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{c.description}</p>
+              <p className="mt-3 break-words text-sm text-slate-600 dark:text-slate-300">{c.description}</p>
               <p className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400">
                 {c.count} conditions <ArrowRight className="h-3 w-3" />
               </p>

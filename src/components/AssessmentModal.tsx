@@ -9,6 +9,11 @@ import { Progress } from "@/components/ui/progress"
 import { AlertCircle, ArrowLeft } from "lucide-react"
 import { featureFlags, isHighRiskAssessment } from "@/lib/featureFlags"
 import { CRISIS_BANGLADESH, CRISIS_US, EMERGENCY } from "@/lib/crisis-info"
+import {
+  calculateAssessmentScore,
+  getScoreFromAnswerToken,
+  shouldShowCrisisSupport,
+} from "@/lib/assessment-scoring"
 import { ConsentModal } from "@/components/gating/ConsentModal"
 import { AssessmentDisclaimer } from "@/components/safety/AssessmentDisclaimer"
 import { useLanguage } from "@/lib/useLanguage"
@@ -83,12 +88,6 @@ export function AssessmentModal({ open, onOpenChange }: { open: boolean; onOpenC
     setAnswers(prev => ({ ...prev, [questionId]: value }))
   }
 
-  const getScoreFromAnswerToken = (token: string) => {
-    const parts = token.split(':')
-    const score = Number(parts[parts.length - 1])
-    return Number.isNaN(score) ? 0 : score
-  }
-
   const getNumericAnswers = () => {
     return Object.fromEntries(
       Object.entries(answers).map(([questionId, token]) => [Number(questionId), getScoreFromAnswerToken(token)])
@@ -96,7 +95,10 @@ export function AssessmentModal({ open, onOpenChange }: { open: boolean; onOpenC
   }
 
   const calculateScore = () => {
-    return Object.values(answers).reduce((sum, val) => sum + getScoreFromAnswerToken(val), 0)
+    const maxScore = selectedAssessment
+      ? JSON.parse(selectedAssessment.scoringGuide).maxScore
+      : Number.NaN
+    return calculateAssessmentScore(Object.values(answers), maxScore)
   }
 
   const getInterpretation = (score: number, assessment: Assessment) => {
@@ -226,7 +228,11 @@ export function AssessmentModal({ open, onOpenChange }: { open: boolean; onOpenC
   if (showResults) {
     const score = calculateScore()
     const interpretation = getInterpretation(score, selectedAssessment)
-    const isCrisis = interpretation.severity === 'Severe'
+    const isCrisis = shouldShowCrisisSupport(
+      selectedAssessment.slug,
+      answers,
+      interpretation.severity,
+    )
     
     // Save results to IndexedDB
     saveResults(score, interpretation)
@@ -249,6 +255,8 @@ export function AssessmentModal({ open, onOpenChange }: { open: boolean; onOpenC
             <DialogTitle className="text-xl sm:text-2xl break-words">Assessment Results</DialogTitle>
           </DialogHeader>
 
+          <AssessmentDisclaimer />
+
           <div className="space-y-4">
             {isCrisis && (
               <div className="p-3 sm:p-4 bg-red-50 border-2 border-red-500 rounded-lg">
@@ -257,7 +265,7 @@ export function AssessmentModal({ open, onOpenChange }: { open: boolean; onOpenC
                   <div>
                     <p className="font-bold text-red-900 mb-2 text-sm sm:text-base">Your responses indicate you may need immediate support</p>
                     <p className="text-xs sm:text-sm text-red-800 mb-2">
-                      If you're in crisis: <strong>Bangladesh</strong> — {CRISIS_BANGLADESH.organization} <strong>{CRISIS_BANGLADESH.phone}</strong> ({CRISIS_BANGLADESH.hours}). <strong>US</strong> — call or text <strong>{CRISIS_US.phone}</strong>.
+                      If you're in crisis: <strong>Bangladesh</strong> — <a href={CRISIS_BANGLADESH.tel} className="font-semibold underline">{CRISIS_BANGLADESH.organization} {CRISIS_BANGLADESH.phone}</a> ({CRISIS_BANGLADESH.hours}). <strong>US</strong> — call or text <a href={CRISIS_US.tel} className="font-semibold underline">{CRISIS_US.phone}</a>.
                     </p>
                     <p className="text-xs sm:text-sm text-red-800">
                       Emergency: <strong>{EMERGENCY.BD}</strong> (Bangladesh) / <strong>{EMERGENCY.US}</strong> (US), or go to your nearest emergency room.
@@ -313,6 +321,8 @@ export function AssessmentModal({ open, onOpenChange }: { open: boolean; onOpenC
             Question {currentQuestion + 1} of {totalQuestions}
           </DialogDescription>
         </DialogHeader>
+
+        <AssessmentDisclaimer />
 
         <div className="space-y-4 sm:space-y-6">
           <Progress value={progress} className="w-full" />

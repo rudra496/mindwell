@@ -18,13 +18,13 @@ describe('crisis-info (single source of truth)', () => {
   it('resolves the Bangladesh primary hotline from the verified dataset', () => {
     expect(CRISIS_BANGLADESH.country).toBe('Bangladesh');
     expect(CRISIS_BANGLADESH.organization).toBe('Kaan Pete Roi');
-    expect(CRISIS_BANGLADESH.phone).toBe('01779-554391');
-    expect(CRISIS_BANGLADESH.hours).toBe('24/7');
+    expect(CRISIS_BANGLADESH.phone).toBe('09612-119911');
+    expect(CRISIS_BANGLADESH.hours).toBe('Daily 3:00 PM–3:00 AM (no holidays)');
   });
 
   it('builds a dialable tel: link for the BD number', () => {
-    // local "01779-554391" -> international "+8801779554391"
-    expect(CRISIS_BANGLADESH.tel).toBe('tel:+8801779554391');
+    // local "09612-119911" -> international "+8809612119911"
+    expect(CRISIS_BANGLADESH.tel).toBe('tel:+8809612119911');
   });
 
   it('resolves the Bangladesh NIMH secondary line', () => {

@@ -50,6 +50,7 @@ export default function FocusTracker() {
   const [highScore, setHighScore] = useState(0)
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const touchPositionRef = useRef<{ clientX: number; clientY: number } | null>(null)
   const objectsRef = useRef<MovingObject[]>([])
   const requestRef = useRef<number | null>(null)
   const stateRef = useRef(gameState)
@@ -331,14 +332,15 @@ export default function FocusTracker() {
     }, 100)
   }
 
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const selectCanvasObjectAt = (clientX: number, clientY: number) => {
     if (gameState !== 'selecting') return
     const canvas = canvasRef.current
     if (!canvas) return
 
     const rect = canvas.getBoundingClientRect()
-    const clickX = e.clientX - rect.left
-    const clickY = e.clientY - rect.top
+    if (!rect.width || !rect.height) return
+    const clickX = (clientX - rect.left) * canvas.width / rect.width
+    const clickY = (clientY - rect.top) * canvas.height / rect.height
 
     // Find closest object clicked
     objectsRef.current.forEach(obj => {
@@ -350,6 +352,32 @@ export default function FocusTracker() {
         )
       }
     })
+  }
+
+  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    selectCanvasObjectAt(e.clientX, e.clientY)
+  }
+
+  const handleCanvasTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    e.preventDefault()
+    const touch = e.touches[0]
+    if (touch) touchPositionRef.current = { clientX: touch.clientX, clientY: touch.clientY }
+  }
+
+  const handleCanvasTouchMove = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    e.preventDefault()
+    const touch = e.touches[0]
+    if (touch) touchPositionRef.current = { clientX: touch.clientX, clientY: touch.clientY }
+  }
+
+  const handleCanvasTouchEnd = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    e.preventDefault()
+    const touch = e.changedTouches[0]
+    const position = touch
+      ? { clientX: touch.clientX, clientY: touch.clientY }
+      : touchPositionRef.current
+    if (position) selectCanvasObjectAt(position.clientX, position.clientY)
+    touchPositionRef.current = null
   }
 
   const submitSelection = () => {
@@ -477,7 +505,10 @@ export default function FocusTracker() {
             <canvas
               ref={canvasRef}
               onClick={handleCanvasClick}
-              className="absolute inset-0 w-full h-full block cursor-pointer"
+              onTouchStart={handleCanvasTouchStart}
+              onTouchMove={handleCanvasTouchMove}
+              onTouchEnd={handleCanvasTouchEnd}
+              className="absolute inset-0 w-full h-full block cursor-pointer touch-none"
             />
           </div>
         )}

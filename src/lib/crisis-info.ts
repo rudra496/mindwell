@@ -7,11 +7,9 @@ import { verifiedCrisisHotlines } from "@/data/verified-crisis-hotlines";
  * shown FIRST everywhere, with the US/international line as a secondary.
  *
  * Numbers are resolved from `verifiedCrisisHotlines` so there is only ONE
- * place to update them. Hardcoding crisis numbers in components is what
- * previously produced contradictions — e.g. two DIFFERENT numbers for the same
- * Bangladesh hotline (01779-554391 in the top bar vs 09678 676 777 in the
- * footer) and US-only 988 prompts on a Bangladesh-first product. For a
- * mental-health app, an inconsistent or wrong crisis number is a clinical risk.
+ * place to update them. Keeping crisis numbers centralized prevents UI areas
+ * from showing conflicting contact details, which is especially important in
+ * a mental-health app.
  *
  * If real geolocation is added later, swap the "primary/secondary" selection
  * based on the visitor's locale; the underlying data stays the same.
@@ -27,7 +25,7 @@ const bd = findByOrg("BD", "Kaan Pete Roi");
 const bdNimh = findByOrg("BD", "National Mental Health Helpline (NIMH)");
 const us = findByOrg("US", "988 Suicide & Crisis Lifeline");
 
-/** Convert a local BD number like "01779-554391" into a dialable tel: link. */
+/** Convert a local BD number like "09612-119911" into a dialable tel: link. */
 function bdTel(phone: string): string {
   const digits = phone.replace(/[^0-9]/g, "").replace(/^0/, "");
   return `tel:+880${digits}`;
@@ -37,9 +35,9 @@ function bdTel(phone: string): string {
 export const CRISIS_BANGLADESH = {
   country: "Bangladesh",
   organization: bd?.organization ?? "Kaan Pete Roi",
-  phone: bd?.phone ?? "01779-554391",
-  hours: bd?.hours ?? "24/7",
-  tel: bdTel(bd?.phone ?? "01779-554391"),
+  phone: bd?.phone ?? "09612-119911",
+  hours: bd?.hours ?? "Daily 3:00 PM–3:00 AM (no holidays)",
+  tel: bdTel(bd?.phone ?? "09612-119911"),
 } as const;
 
 /** Secondary Bangladesh line (NIMH). */

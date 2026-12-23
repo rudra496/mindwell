@@ -18,7 +18,7 @@ export function AssessmentDisclaimer({ className = "" }: AssessmentDisclaimerPro
     },
     bn: {
       title: "",
-      text: "This self-reflection tool is for educational purposes only. Results are not a diagnosis. If you have concerns about your mental health, please consult with a mental health expert."
+      text: "এই স্ব-মূল্যায়ন সরঞ্জামটি শুধুমাত্র শিক্ষামূলক উদ্দেশ্যে। ফলাফল কোনো রোগনির্ণয় নয়। আপনার মানসিক স্বাস্থ্য নিয়ে উদ্বেগ থাকলে একজন যোগ্য মানসিক স্বাস্থ্য পেশাদারের সঙ্গে পরামর্শ করুন।"
     }
   }
   

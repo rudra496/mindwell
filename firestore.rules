@@ -1,17 +1,7 @@
 rules_version = '2';
 
-// MindWell Firestore Security Rules
-//
-// Mirrors the rules deployed in the Firebase console. Design:
-//   - Public reads (the community stays browsable without sign-in — preserves
-//     the project's existing behavior). For a members-only community, change
-//     every `allow read: if true` to `allow read: if isSignedIn()`.
-//   - Auth required to write; ownership (authorId or legacy userId) required to
-//     edit/delete, null-safe via isOwner().
-//   - create must set authorId == your uid; update may not reassign authorId.
-//   - Likes are per-user (doc id == uid); only the owner may set/unset theirs.
-//
-// Deploy any change with: firebase deploy --only firestore:rules
+// Community documents are public to read; all writes require an authenticated
+// owner or a user acting on their own like/reply transaction.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -22,25 +12,255 @@ service cloud.firestore {
 
     function isOwner() {
       return isSignedIn()
-        && (resource.data.authorId == request.auth.uid
-            || resource.data.userId == request.auth.uid);
+        && (resource.data.get('authorId', '') == request.auth.uid
+            || resource.data.get('userId', '') == request.auth.uid);
+    }
+
+    function identityIsUnchanged() {
+      return request.resource.data.get('authorId', '') == resource.data.get('authorId', '')
+        && request.resource.data.get('userId', '') == resource.data.get('userId', '');
+    }
+
+    function validIdentity(data) {
+      return (
+          data.keys().hasAll(['authorId'])
+          && data.authorId is string
+          && data.authorId.size() > 0
+          && data.authorId.size() <= 128
+        ) || (
+          !data.keys().hasAll(['authorId'])
+          && data.keys().hasAll(['userId'])
+          && data.userId is string
+          && data.userId.size() > 0
+          && data.userId.size() <= 128
+        );
+    }
+
+    function validOptionalLegacyUserId(data) {
+      return !data.keys().hasAll(['userId'])
+        || (
+          data.userId is string
+          && data.userId.size() > 0
+          && data.userId.size() <= 128
+          && data.userId == data.get('authorId', data.userId)
+        );
+    }
+
+    function validPost(data) {
+      return data.keys().hasOnly([
+          'title', 'content', 'category', 'triggerWarnings', 'displayName',
+          'authorId', 'userId', 'createdAt', 'updatedAt', 'lastActivityAt',
+          'likesCount', 'commentsCount', 'hasWarning', 'warningText'
+        ])
+        && data.keys().hasAll([
+          'title', 'content', 'category', 'triggerWarnings', 'displayName',
+          'createdAt', 'updatedAt', 'lastActivityAt', 'likesCount',
+          'commentsCount', 'hasWarning', 'warningText'
+        ])
+        && validIdentity(data)
+        && validOptionalLegacyUserId(data)
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 200
+        && data.content is string
+        && data.content.size() > 0
+        && data.content.size() <= 10000
+        && data.category is string
+        && data.category.size() > 0
+        && data.category.size() <= 80
+        && data.triggerWarnings is list
+        && data.triggerWarnings.size() <= 6
+        && data.triggerWarnings.hasOnly([
+          'Self-harm', 'Suicide', 'Eating disorders', 'Substance abuse',
+          'Violence', 'Trauma'
+        ])
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.lastActivityAt is timestamp
+        && data.likesCount is int
+        && data.likesCount >= 0
+        && data.likesCount <= 1000000
+        && data.commentsCount is int
+        && data.commentsCount >= 0
+        && data.commentsCount <= 1000000
+        && data.hasWarning is bool
+        && (
+          data.warningText == null
+          || (data.warningText is string && data.warningText.size() <= 500)
+        );
+    }
+
+    function validReply(data) {
+      return data.keys().hasOnly([
+          'postId', 'parentReplyId', 'content', 'authorId', 'userId',
+          'displayName', 'createdAt', 'likesCount'
+        ])
+        && data.keys().hasAll([
+          'postId', 'parentReplyId', 'content', 'displayName', 'createdAt', 'likesCount'
+        ])
+        && validIdentity(data)
+        && validOptionalLegacyUserId(data)
+        && data.postId is string
+        && data.postId.size() > 0
+        && data.postId.size() <= 128
+        && (
+          data.parentReplyId == null
+          || (
+            data.parentReplyId is string
+            && data.parentReplyId.size() > 0
+            && data.parentReplyId.size() <= 128
+          )
+        )
+        && data.content is string
+        && data.content.size() > 0
+        && data.content.size() <= 5000
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 64
+        && data.createdAt is timestamp
+        && data.likesCount is int
+        && data.likesCount >= 0
+        && data.likesCount <= 1000000;
+    }
+
+    function validLike(data, userId) {
+      return data.keys().hasOnly(['userId', 'createdAt'])
+        && data.keys().hasAll(['userId', 'createdAt'])
+        && data.userId is string
+        && data.userId.size() > 0
+        && data.userId.size() <= 128
+        && data.userId == userId
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isPostEdit() {
+      return isOwner()
+        && identityIsUnchanged()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'content', 'updatedAt', 'lastActivityAt'
+        ])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastActivityAt == request.time;
+    }
+
+    function isPostLikeCountUpdate(postId) {
+      let likePath = /databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid);
+      return isSignedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'likesCount', 'updatedAt', 'lastActivityAt'
+        ])
+        && request.resource.data.updatedAt == request.time
+        && (
+          (
+            !exists(likePath)
+            && existsAfter(likePath)
+            && request.resource.data.likesCount == resource.data.likesCount + 1
+            && request.resource.data.lastActivityAt == request.time
+          ) || (
+            exists(likePath)
+            && !existsAfter(likePath)
+            && resource.data.likesCount > 0
+            && request.resource.data.likesCount == resource.data.likesCount - 1
+            && request.resource.data.lastActivityAt == resource.data.lastActivityAt
+          )
+        );
+    }
+
+    function isPostReplyCountUpdate() {
+      return isSignedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'commentsCount', 'updatedAt', 'lastActivityAt'
+        ])
+        && request.resource.data.updatedAt == request.time
+        && (
+          (
+            request.resource.data.commentsCount == resource.data.commentsCount + 1
+            && request.resource.data.lastActivityAt == request.time
+          ) || (
+            request.resource.data.commentsCount < resource.data.commentsCount
+            && resource.data.commentsCount - request.resource.data.commentsCount <= 101
+            && request.resource.data.lastActivityAt == resource.data.lastActivityAt
+          )
+        );
+    }
+
+    function isReplyLikeCountUpdate(replyId) {
+      let likePath = /databases/$(database)/documents/replies/$(replyId)/likes/$(request.auth.uid);
+      return isSignedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount'])
+        && (
+          (
+            !exists(likePath)
+            && existsAfter(likePath)
+            && request.resource.data.likesCount == resource.data.likesCount + 1
+          ) || (
+            exists(likePath)
+            && !existsAfter(likePath)
+            && resource.data.likesCount > 0
+            && request.resource.data.likesCount == resource.data.likesCount - 1
+          )
+        );
+    }
+
+    function canDeleteReplyWithRemovedParent() {
+      return isSignedIn()
+        && resource.data.parentReplyId is string
+        && exists(/databases/$(database)/documents/replies/$(resource.data.parentReplyId))
+        && (
+          get(/databases/$(database)/documents/replies/$(resource.data.parentReplyId)).data.get('authorId', '') == request.auth.uid
+          || get(/databases/$(database)/documents/replies/$(resource.data.parentReplyId)).data.get('userId', '') == request.auth.uid
+        )
+        && !existsAfter(/databases/$(database)/documents/replies/$(resource.data.parentReplyId));
+    }
+
+    function canDeleteReplyWithRemovedPost() {
+      return isSignedIn()
+        && resource.data.postId is string
+        && exists(/databases/$(database)/documents/posts/$(resource.data.postId))
+        && (
+          get(/databases/$(database)/documents/posts/$(resource.data.postId)).data.get('authorId', '') == request.auth.uid
+          || get(/databases/$(database)/documents/posts/$(resource.data.postId)).data.get('userId', '') == request.auth.uid
+        )
+        && !existsAfter(/databases/$(database)/documents/posts/$(resource.data.postId));
     }
 
     match /posts/{postId} {
       allow read: if true;
 
       allow create: if isSignedIn()
+        && validPost(request.resource.data)
+        && request.resource.data.keys().hasAll(['authorId'])
         && request.resource.data.authorId == request.auth.uid
-        && request.resource.data.title is string
-        && request.resource.data.content is string;
+        && request.resource.data.get('userId', request.auth.uid) == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastActivityAt == request.time;
 
-      allow update: if isOwner()
-        && request.resource.data.authorId == resource.data.authorId;
+      allow update: if validPost(request.resource.data)
+        && identityIsUnchanged()
+        && (isPostEdit() || isPostLikeCountUpdate(postId) || isPostReplyCountUpdate());
       allow delete: if isOwner();
 
       match /likes/{userId} {
         allow read: if true;
-        allow create, update, delete: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isSignedIn()
+          && request.auth.uid == userId
+          && validLike(request.resource.data, userId)
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && getAfter(/databases/$(database)/documents/posts/$(postId)).data.likesCount
+            == get(/databases/$(database)/documents/posts/$(postId)).data.likesCount + 1
+          && getAfter(/databases/$(database)/documents/posts/$(postId)).data.updatedAt == request.time
+          && getAfter(/databases/$(database)/documents/posts/$(postId)).data.lastActivityAt == request.time;
+        allow delete: if isSignedIn()
+          && request.auth.uid == userId
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && getAfter(/databases/$(database)/documents/posts/$(postId)).data.likesCount
+            == get(/databases/$(database)/documents/posts/$(postId)).data.likesCount - 1
+          && getAfter(/databases/$(database)/documents/posts/$(postId)).data.updatedAt == request.time;
       }
     }
 
@@ -48,15 +268,46 @@ service cloud.firestore {
       allow read: if true;
 
       allow create: if isSignedIn()
-        && request.resource.data.authorId == request.auth.uid;
+        && validReply(request.resource.data)
+        && request.resource.data.keys().hasAll(['authorId'])
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.get('userId', request.auth.uid) == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/posts/$(request.resource.data.postId))
+        && getAfter(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.commentsCount
+          == get(/databases/$(database)/documents/posts/$(request.resource.data.postId)).data.commentsCount + 1
+        && (
+          request.resource.data.parentReplyId == null
+          || (
+            exists(/databases/$(database)/documents/replies/$(request.resource.data.parentReplyId))
+            && get(/databases/$(database)/documents/replies/$(request.resource.data.parentReplyId)).data.postId
+              == request.resource.data.postId
+          )
+        );
 
-      allow update: if isOwner()
-        && request.resource.data.authorId == resource.data.authorId;
-      allow delete: if isOwner();
+      allow update: if validReply(request.resource.data)
+        && identityIsUnchanged()
+        && (
+          (
+            isOwner()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['content'])
+          ) || isReplyLikeCountUpdate(replyId)
+        );
+      allow delete: if isOwner() || canDeleteReplyWithRemovedParent() || canDeleteReplyWithRemovedPost();
 
       match /likes/{userId} {
         allow read: if true;
-        allow create, update, delete: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isSignedIn()
+          && request.auth.uid == userId
+          && validLike(request.resource.data, userId)
+          && exists(/databases/$(database)/documents/replies/$(replyId))
+          && getAfter(/databases/$(database)/documents/replies/$(replyId)).data.likesCount
+            == get(/databases/$(database)/documents/replies/$(replyId)).data.likesCount + 1;
+        allow delete: if isSignedIn()
+          && request.auth.uid == userId
+          && exists(/databases/$(database)/documents/replies/$(replyId))
+          && getAfter(/databases/$(database)/documents/replies/$(replyId)).data.likesCount
+            == get(/databases/$(database)/documents/replies/$(replyId)).data.likesCount - 1;
       }
     }
   }

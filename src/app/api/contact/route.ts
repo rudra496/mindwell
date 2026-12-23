@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { hasOnlyKeys, isBoundedString, isEmailAddress, isRecord } from '@/lib/api-validation'
 
 /**
  * Contact form endpoint.
@@ -42,7 +43,7 @@ const MAX_EMAIL = 254
 const MAX_PREFERRED_TIME = 200
 const MAX_MESSAGE = 5_000
 
-const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+const ALLOWED_FIELDS = ['name', 'email', 'reason', 'preferredTime', 'message']
 
 // --- Best-effort IP rate limiting ---------------------------------------
 // NOTE: Vercel serverless functions are ephemeral, so an in-process Map is NOT
@@ -56,9 +57,9 @@ const RATE_LIMIT_MAP_MAX_ENTRIES = 1000
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>()
 
 function getClientIp(request: NextRequest): string {
-  const forwarded = request.headers.get('x-forwarded-for')
-  if (forwarded) return forwarded.split(',')[0].trim()
-  return 'unknown'
+  const ip = request.headers.get('x-real-ip')?.trim()
+    || request.headers.get('x-forwarded-for')?.split(',')[0].trim()
+  return ip && ip.length <= 64 ? ip : 'unknown'
 }
 
 function rateLimitAllowed(key: string): boolean {
@@ -87,42 +88,55 @@ function fail(message: string, status: number) {
 export async function POST(request: NextRequest) {
   try {
     // Guard payload size before parsing (Vercel/Next also cap this).
-    const contentLength = Number(request.headers.get('content-length') || '0')
+    const contentLengthHeader = request.headers.get('content-length')
+    const contentLength = contentLengthHeader ? Number(contentLengthHeader) : 0
+    if (!Number.isFinite(contentLength) || contentLength < 0) {
+      return fail('Invalid content length.', 400)
+    }
     if (contentLength > 64 * 1024) {
+      return fail('Request too large.', 413)
+    }
+
+    let rawBody: string
+    try {
+      rawBody = await request.text()
+    } catch {
+      return fail('Invalid request body.', 400)
+    }
+    if (new TextEncoder().encode(rawBody).byteLength > 64 * 1024) {
       return fail('Request too large.', 413)
     }
 
     let body: unknown
     try {
-      body = await request.json()
+      body = JSON.parse(rawBody)
     } catch {
       return fail('Invalid request body.', 400)
     }
 
-    const fields = (body || {}) as Record<string, string>
-    const { name, email, reason, preferredTime, message } = fields
+    if (!isRecord(body) || !hasOnlyKeys(body, ALLOWED_FIELDS)) {
+      return fail('Invalid request body.', 400)
+    }
+
+    const { name, email, reason, preferredTime, message } = body
 
     // Required fields.
-    if (!name || !email || !reason || !message) {
+    if (!isBoundedString(name, MAX_NAME) || !isEmailAddress(email) || !reason || !message) {
       return fail('Missing required fields.', 400)
     }
 
     // Reason must match the form's defined options.
-    if (!ALLOWED_REASONS.has(reason)) {
+    if (typeof reason !== 'string' || !ALLOWED_REASONS.has(reason)) {
       return fail('Invalid contact reason.', 400)
     }
 
-    // Email format + length caps on every free-text field.
-    if (typeof email !== 'string' || !EMAIL_REGEX.test(email) || email.length > MAX_EMAIL) {
+    if (typeof email !== 'string' || email.length > MAX_EMAIL) {
       return fail('Invalid email address.', 400)
     }
-    if (name.length > MAX_NAME) {
-      return fail('Name is too long.', 400)
-    }
-    if (preferredTime && preferredTime.length > MAX_PREFERRED_TIME) {
+    if (preferredTime !== undefined && !isBoundedString(preferredTime, MAX_PREFERRED_TIME, true)) {
       return fail('Preferred time is too long.', 400)
     }
-    if (message.length > MAX_MESSAGE) {
+    if (!isBoundedString(message, MAX_MESSAGE)) {
       return fail('Message is too long.', 400)
     }
 
