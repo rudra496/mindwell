@@ -78,7 +78,7 @@
     "tailwindcss": "^3.4.17",
     "tsx": "^4.23.13",
     "typescript": "~6.0.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "engines": {
     "node": ">=18.17.0"
@@ -88,7 +88,15 @@
     "js-yaml": "^4.3.0",
     "protobufjs": "^7.6.5",
     "sharp": "^0.35.5",
-    "tar": "^7.5.18",
-    "uuid": "^11.1.1"
+    "tar": "^8.0.2",
+    "uuid": "^11.1.1",
+    "vite": "^8.3.7",
+    "@grpc/grpc-js": "^1.13.6",
+    "es-toolkit": "^1.53.1",
+    "glob": "^14.0.6",
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.8"
+    },
+    "@vitest/mocker": "^4.1.12"
   }
 }
