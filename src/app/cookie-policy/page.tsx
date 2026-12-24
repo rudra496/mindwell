@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 };
 
 export default function CookiePolicyPage() {
-  const lastUpdated = '2025-01-01';
+  const lastUpdated = '2026-12-24';
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-3xl" id="main-content">
@@ -37,7 +37,10 @@ export default function CookiePolicyPage() {
                 cookie may be used to maintain your login state.
               </li>
               <li>
-                <strong>No tracking cookies:</strong> We do not use advertising, profiling, or cross-site tracking cookies.
+                <strong>Analytics cookies (GA4):</strong> MindWell loads Google Analytics 4 (<code>G-TK3XP7E8P0</code>) for aggregate, site-level page-view measurement, which may set standard analytics cookies (such as <code>_ga</code>).
+              </li>
+              <li>
+                <strong>No advertising or profiling cookies:</strong> We do not use advertising, profiling, or cross-site marketing cookies.
               </li>
             </ul>
           </section>
@@ -45,9 +48,10 @@ export default function CookiePolicyPage() {
           <section>
             <h2>Third-Party Cookies</h2>
             <p>
-              MindWell does not load third-party advertising or analytics scripts that set cookies. If you embed or share
-              content from external platforms (e.g., social media), those platforms may set their own cookies governed by
-              their own policies.
+              MindWell does not load third-party advertising scripts. Google Analytics 4 (<code>G-TK3XP7E8P0</code>) is
+              used strictly for aggregate page-view stats and may set standard analytics cookies (such as <code>_ga</code>).
+              If you embed or share content from external platforms (e.g., social media), those platforms may set their own
+              cookies governed by their own policies.
             </p>
           </section>
 
