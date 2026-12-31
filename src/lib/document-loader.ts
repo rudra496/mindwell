@@ -1,18 +1,31 @@
 import fs from 'fs';
 import path from 'path';
 
+const ALLOWED_DOCUMENTS: ReadonlyMap<string, string> = new Map([
+  ['README.md', 'README.md'],
+  ['SAFETY.md', 'SAFETY.md'],
+  ['MEDICAL_DISCLAIMER.md', 'MEDICAL_DISCLAIMER.md'],
+  ['PRIVACY.md', 'PRIVACY.md'],
+  ['SOURCES.md', 'SOURCES.md'],
+]);
+
 /**
- * Server-side utility to load markdown documents from the project root
+ * Server-side utility to load allowlisted markdown documents from the project root
  * Used for legal pages, about, etc.
  */
 export async function loadDocument(filename: string): Promise<string> {
-  const filePath = path.join(process.cwd(), filename);
-  
+  const safeName = ALLOWED_DOCUMENTS.get(filename);
+  if (!safeName) {
+    console.error(`Rejected non-allowlisted document request: ${filename}`);
+    return '';
+  }
+  const filePath = path.join(/*turbopackIgnore: true*/ process.cwd(), safeName);
+
   try {
     const content = fs.readFileSync(filePath, 'utf-8');
     return content;
   } catch (error) {
-    console.error(`Error loading document ${filename}:`, error);
+    console.error(`Error loading document ${safeName}:`, error);
     return '';
   }
 }
