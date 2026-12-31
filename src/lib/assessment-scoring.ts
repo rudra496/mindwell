@@ -1,5 +1,6 @@
 export {
   calculateAssessmentScore,
+  getInterpretationForScore,
   getScoreFromAnswerToken,
   shouldShowCrisisSupport,
 } from "./assessment-scoring.mjs";

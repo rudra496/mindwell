@@ -11,6 +11,7 @@ import { featureFlags, isHighRiskAssessment } from "@/lib/featureFlags"
 import { CRISIS_BANGLADESH, CRISIS_US, EMERGENCY } from "@/lib/crisis-info"
 import {
   calculateAssessmentScore,
+  getInterpretationForScore,
   getScoreFromAnswerToken,
   shouldShowCrisisSupport,
 } from "@/lib/assessment-scoring"
@@ -102,19 +103,7 @@ export function AssessmentModal({ open, onOpenChange }: { open: boolean; onOpenC
   }
 
   const getInterpretation = (score: number, assessment: Assessment) => {
-    const interpretations = JSON.parse(assessment.interpretations)
-    for (const interp of interpretations) {
-      const rangeParts = interp.range.split('-').map(Number)
-      if (rangeParts.length === 2) {
-        const [min, max] = rangeParts
-        if (score >= min && score <= max) {
-          return interp
-        }
-      } else if (rangeParts.length === 1 && score === rangeParts[0]) {
-        return interp
-      }
-    }
-    return interpretations[0]
+    return getInterpretationForScore(score, JSON.parse(assessment.interpretations))
   }
 
   const saveResults = async (score: number, interpretation: any) => {

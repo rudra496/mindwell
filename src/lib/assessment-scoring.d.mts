@@ -6,3 +6,9 @@ export declare function shouldShowCrisisSupport(
   answers: AssessmentAnswers,
   severity: string,
 ): boolean;
+
+export type Interpretation = { range: string; severity: string; description: string; recommendation: string };
+export declare function getInterpretationForScore(
+  score: number,
+  interpretations: readonly Interpretation[],
+): Interpretation;
